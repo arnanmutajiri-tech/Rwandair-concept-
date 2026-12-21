@@ -207,6 +207,22 @@ h2{font-size:clamp(2.4rem,5.4vw,4.8rem)}
 @media (max-width:980px){.stop-grid{grid-template-columns:repeat(3,1fr)}.planner,.extras{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.stop-grid,.planner,.extras{grid-template-columns:1fr}}
 
+.beyond{height:260vh;position:relative}
+.by-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#f4f6fb;color:var(--navy)}
+.by-core{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 6vw}
+.by-core h2{font-family:var(--head);font-size:clamp(2.2rem,5vw,4.6rem);line-height:1;letter-spacing:-.02em}
+.by-core .sun{color:var(--blue)}.by-core .eyebrow{color:var(--blue)}
+.by-sub{margin:1.2rem auto 0;max-width:34rem;color:#4a5b7d}
+.by-door{position:absolute;top:0;bottom:0;width:50.5%;display:grid;align-content:center;padding:0 4vw;will-change:transform}
+.by-l{left:0;background:var(--blue);justify-items:end;text-align:right}
+.by-r{right:0;background:#050b1c;justify-items:start}
+.by-door b{font-family:var(--head);font-weight:800;font-size:clamp(3rem,9vw,8.5rem);letter-spacing:-.03em;text-transform:uppercase;color:#061a3a;line-height:.9}
+.by-door i{font-family:var(--head);font-size:clamp(2.6rem,7.5vw,7rem);letter-spacing:-.03em;color:#4f86ff;line-height:.9}
+.by-door small{margin-top:.8rem;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.by-cleared{position:absolute;inset:0;display:grid;place-content:center;background:var(--blue);color:#fff;font-family:var(--head);font-weight:700;font-size:clamp(1.6rem,4vw,3.4rem);letter-spacing:.08em;text-transform:uppercase;will-change:opacity,letter-spacing}
+@media (max-width:620px){.by-door{width:51%;padding:0 3vw}}
+@media (prefers-reduced-motion:reduce){.beyond{height:auto}.by-stage{position:relative;height:auto;min-height:80vh}.by-door,.by-cleared{display:none}}
+
 /* ===== peak kit (shared) ===== */
 .kit-loading body{overflow:hidden}
 .kit-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none}

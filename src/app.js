@@ -187,3 +187,20 @@ initKit({ lenis: () => lenis, topLabel: 'Kigali' });
     f.addEventListener('input', upd); f.addEventListener('change', upd); f.addEventListener('submit', (e) => e.preventDefault()); upd();
   }
 }
+
+/* Cleared for takeoff, then the doors open: BEYOND | Boundaries slide apart to show where RwandAir flies */
+{
+  const sec = document.querySelector('.beyond');
+  if (sec && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const l = sec.querySelector('[data-by-l]'), r = sec.querySelector('[data-by-r]'), c = sec.querySelector('[data-by-cleared]'), core = sec.querySelector('.by-core');
+    const ss = (x, a, b) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const upd = (p) => {
+      c.style.opacity = 1 - ss(p, .16, .26); c.style.letterSpacing = (.08 + ss(p, 0, .22) * .5) + 'em';
+      const open = ss(p, .42, .8);
+      l.style.transform = `translateX(${-open * 101}%)`; r.style.transform = `translateX(${open * 101}%)`;
+      core.style.transform = `scale(${.9 + open * .1})`; core.style.opacity = .3 + open * .7;
+    };
+    upd(0);
+    ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: .4, onUpdate: (s) => upd(s.progress) });
+  }
+}
