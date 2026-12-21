@@ -49,6 +49,14 @@ function choose(d, scrollUp) {
   update(lastP);
 }
 
+/* real takeoff footage, scrubbed by scroll, then handed over to the globe */
+const tk = { box: $('[data-takeoff]'), v: $('[data-takeoff-video]'), want: 0, busy: false };
+if (reduced) tk.v.removeAttribute('src'); else tk.v.src = mobile ? 'media/takeoff-scrub-m.mp4' : 'media/takeoff-scrub.mp4';
+const tkSeek = () => { const v = tk.v; if (tk.busy || !v.duration) return; const t = tk.want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; tk.busy = true; v.currentTime = t; };
+tk.v.addEventListener('seeked', () => { tk.busy = false; tkSeek(); });
+tk.v.addEventListener('loadedmetadata', tkSeek);
+const win = $('[data-window]'); let winOn = false;
+
 /* flight progress */
 let lastP = 0;
 const el = { intro: $('[data-intro]'), hud: $('[data-hud]'), onboard: $('[data-onboard]'), arrive: $('[data-arrive]'), cue: $('[data-cue]'), stamp: $('[data-p-stamp]'), pass: $('[data-pass]'),
@@ -68,6 +76,8 @@ function update(p) {
   el.intro.style.transform = (mobile ? '' : 'translateY(-50%) ') + `translateX(${-ss(p, .02, .07) * 60}px)`;
   vis(el.hud, ss(p, .04, .08));
   vis(el.onboard, ss(p, .36, .42) * (1 - ss(p, .66, .72)));
+  vis(tk.box, 1 - ss(p, .15, .21)); tk.want = ss(p, .025, .17); tkSeek();
+  const wOn = p > .34 && p < .74; if (wOn !== winOn) { winOn = wOn; if (wOn) { if (!win.src) win.src = 'media/window.mp4'; if (!reduced) win.play().catch(() => {}); } else win.pause(); }
   vis(el.arrive, ss(p, .955, .985));
   vis(el.cue, 1 - ss(p, 0, .03));
   el.stamp.style.opacity = ss(p, .96, .98);

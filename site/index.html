@@ -25,6 +25,9 @@
   <section class="flight" data-flight aria-label="Fly a route">
     <div class="stage">
       <canvas class="globe" data-globe aria-hidden="true"></canvas>
+      <div class="takeoff" data-takeoff aria-hidden="true">
+        <video data-takeoff-video muted playsinline preload="auto" poster="media/takeoff-start.jpg" tabindex="-1"></video>
+      </div>
 
       <div class="intro" data-intro>
         <p class="eyebrow">Concept · Kigali, Rwanda</p>
@@ -61,6 +64,7 @@
       </div>
 
       <div class="onboard" data-onboard>
+        <video class="window" data-window muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         <p class="eyebrow">On this flight</p>
         <p class="onboard-text" data-onboard-text></p>
       </div>
