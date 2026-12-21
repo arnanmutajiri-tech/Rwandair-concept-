@@ -130,3 +130,11 @@ h2{font-size:clamp(2.4rem,5.4vw,4.8rem)}
 @media (prefers-reduced-motion:reduce){.cue span{animation:none}*{transition-duration:.01ms!important}}
 .short{display:none}
 @media (max-width:860px){.nav .long{display:none}.nav .short{display:inline}}
+
+/* cabin */
+.cabin{position:relative;height:clamp(520px,92vh,860px);overflow:hidden;display:flex;align-items:flex-end}
+.cabin-img{position:absolute;inset:0}
+.cabin-img img{width:100%;height:118%;object-fit:cover;display:block;will-change:transform}
+.cabin::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--deep) 0%,rgba(3,13,32,.1) 28%,rgba(3,13,32,.25) 55%,var(--deep) 100%)}
+.cabin-copy{position:relative;z-index:1;padding-bottom:clamp(3rem,10vh,6rem)}
+.cabin-copy h2{font-size:clamp(2.6rem,6vw,5.2rem)}

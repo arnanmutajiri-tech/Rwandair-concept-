@@ -124,3 +124,9 @@ if (!reduced) gsap.from('[data-intro] > *', { y: 50, autoAlpha: 0, stagger: .08,
 }
 $$('[data-n]').forEach((n) => ScrollTrigger.create({ trigger: n, start: 'top 90%', once: true, onEnter: () => { const o = { v: 0 }; gsap.to(o, { v: +n.dataset.n, duration: reduced ? 0 : 1.2, ease: 'power2.out', onUpdate: () => (n.textContent = Math.round(o.v)) }); } }));
 if (!reduced) $$('.routes h2, .fleet h2, .cta h2').forEach((h) => gsap.from(h, { y: 60, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));
+
+/* cabin photo: slow parallax */
+if (!reduced) {
+  gsap.fromTo('[data-cabin-img]', { yPercent: -12 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '[data-cabin]', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.from('.cabin-copy > *', { y: 50, autoAlpha: 0, stagger: .1, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '[data-cabin]', start: 'top 55%' } });
+}
