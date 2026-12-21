@@ -7,3 +7,5 @@ A concept website for RwandAir by Arnan Mutajiri. Pick a destination, then scrol
 - Land shapes from world-atlas (Natural Earth, public domain).
 
 Routes are a selection from public route information and flight times are estimates. Not affiliated with RwandAir.
+
+Live: https://rwandair-concept.vercel.app (deployed from the `site` folder on Vercel)
