@@ -1,6 +1,7 @@
 import { initKit, initFullView } from './kit.js';
 import { KGL, DEST, distanceKm, flightMinutes, fmtDuration, localTime, onboardPlan } from './data.js';
 import { createGlobe } from './globe.js';
+import { createDepthView } from './depthview.js';
 initFullView();
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -226,5 +227,16 @@ initKit({ lenis: () => lenis, topLabel: 'Kigali' });
       });
       box.append(b);
     });
+  }
+}
+
+// Kigali at night behind the final call: the city pushes in as you scroll to it
+{
+  const cta = document.querySelector('.cta');
+  if (cta) {
+    const b = 'img/hd/ra-kigali-night';
+    const dv = createDepthView(cta, { layers: [{ src: b + '.webp', srcM: b + '-m.webp', depth: b + '-depth.png', focus: [.5, .45] }], mobile, amount: .5, vignette: .3, className: 'cta-dv' });
+    cta.classList.add('has-photo');
+    ScrollTrigger.create({ trigger: cta, start: 'top bottom', end: 'bottom top', onUpdate: (s) => dv.setZoom(s.progress * .8) });
   }
 }
