@@ -204,3 +204,27 @@ initKit({ lenis: () => lenis, topLabel: 'Kigali' });
     ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', scrub: .4, onUpdate: (s) => upd(s.progress) });
   }
 }
+
+/* Popular from Kigali: real RwandAir routes with distance and an estimated flight time; tap to plan it */
+{
+  const box = document.querySelector('[data-pop]');
+  if (box) {
+    ['DXB', 'NBO', 'EBB', 'LOS', 'JNB', 'LHR', 'BRU', 'CDG'].forEach((code) => {
+      const d = DEST.find((x) => x.code === code); if (!d) return;
+      const km = Math.round(distanceKm(KGL, d)), min = flightMinutes(km);
+      const b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = '<span class="route"></span><b></b><small></small><span class="time"></span><span class="fare">Live fare on rwandair.com</span>';
+      b.querySelector('.route').textContent = `KGL → ${d.code}`; b.querySelector('b').textContent = d.city;
+      b.querySelector('small').textContent = `${d.country} · ${km.toLocaleString('en-US')} km`;
+      b.querySelector('.time').textContent = `about ${fmtDuration(min)}`;
+      b.addEventListener('click', () => {
+        const f = document.querySelector('[data-planner]'); if (!f) return;
+        const from = f.querySelector('[data-pl-from]'), to = f.querySelector('[data-pl-to]');
+        from.value = 'KGL'; from.dispatchEvent(new Event('change', { bubbles: true }));
+        to.value = d.code; to.dispatchEvent(new Event('change', { bubbles: true }));
+        const plan = document.getElementById('plan'); plan && plan.scrollIntoView({ behavior: 'smooth' });
+      });
+      box.append(b);
+    });
+  }
+}
