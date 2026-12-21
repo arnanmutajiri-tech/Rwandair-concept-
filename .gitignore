@@ -1,1 +1,6 @@
+*.key
+*.map
+*.pem
+.env
+.env.*
 node_modules/
