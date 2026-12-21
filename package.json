@@ -1,0 +1,19 @@
+{
+  "name": "rwandair-concept",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --format=iife --target=es2019 --outfile=site/js/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/space-grotesk": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

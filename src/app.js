@@ -1,0 +1,116 @@
+import { KGL, DEST, distanceKm, flightMinutes, fmtDuration, localTime, onboardPlan } from './data.js';
+import { createGlobe } from './globe.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 860px), (pointer: coarse)').matches;
+const ss = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const nf = (n) => Math.round(n).toLocaleString('en-US');
+gsap.registerPlugin(ScrollTrigger);
+
+let lenis = null;
+if (!reduced) { lenis = new Lenis({ lerp: .09 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+const go = (y) => (lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo(0, typeof y === 'number' ? y : y.offsetTop));
+$$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'); const el = id === '#top' ? 0 : $(id); if (el !== null) { e.preventDefault(); go(el); } }));
+{ const nav = $('[data-nav]'); let last = 0; addEventListener('scroll', () => { const y = scrollY; nav.classList.toggle('hide', y > last && y > 300); last = y; }, { passive: true }); }
+
+let globe = null;
+try { globe = createGlobe($('[data-globe]'), { mobile }); } catch (e) { console.warn(e); }
+
+const trip = { dest: DEST.find((d) => d.code === 'LHR') };
+function info(d) { const km = distanceKm(KGL, d); const min = flightMinutes(km); return { km, min }; }
+
+/* pass + picker */
+const picker = $('[data-picker]');
+DEST.forEach((d) => {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'option');
+  const code = document.createElement('b'); code.textContent = d.code; b.append(code, d.city);
+  b.addEventListener('click', () => choose(d));
+  picker.append(b); d.btn = b;
+});
+$('[data-p-date]').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+{
+  const nameIn = $('[data-p-name]'); const saved = sessionStorage.getItem('pax'); if (saved) nameIn.value = saved;
+  nameIn.addEventListener('input', () => sessionStorage.setItem('pax', nameIn.value));
+}
+function choose(d, scrollUp) {
+  trip.dest = d; const { km, min } = info(d); trip.km = km; trip.min = min;
+  DEST.forEach((x) => x.btn.setAttribute('aria-selected', x === d ? 'true' : 'false'));
+  $('[data-p-code]').textContent = d.code; $('[data-p-city]').textContent = d.city;
+  $('[data-p-dur]').textContent = fmtDuration(min); $('[data-p-dist]').textContent = nf(km) + ' km';
+  $('[data-p-seat]').textContent = (4 + Math.floor(Math.random() * 28)) + 'ACDFHK'[Math.floor(Math.random() * 6)];
+  $('[data-p-gate]').textContent = 1 + Math.floor(Math.random() * 8);
+  $('[data-onboard-text]').textContent = `About ${fmtDuration(min)} from Kigali to ${d.city}. ${onboardPlan(min)}`;
+  $('[data-a-city]').textContent = d.city;
+  globe && globe.setRoute(d);
+  if (!reduced) gsap.fromTo('[data-pass]', { rotateY: -12, y: 10 }, { rotateY: 0, y: 0, duration: .6, ease: 'power3.out', transformPerspective: 900 });
+  if (scrollUp) go(0);
+  update(lastP);
+}
+
+/* flight progress */
+let lastP = 0;
+const el = { intro: $('[data-intro]'), hud: $('[data-hud]'), onboard: $('[data-onboard]'), arrive: $('[data-arrive]'), cue: $('[data-cue]'), stamp: $('[data-p-stamp]'), pass: $('[data-pass]'),
+  phase: $('[data-h-phase]'), alt: $('[data-h-alt]'), spd: $('[data-h-spd]'), left: $('[data-h-left]'), bar: $('[data-h-bar]') };
+function update(p) {
+  lastP = p;
+  globe && globe.setProgress(p);
+  const f = ss(p, .06, .94), climb = ss(p, .07, .24), desc = 1 - ss(p, .8, .95);
+  const alt = 37000 * Math.min(climb, desc);
+  let spd = p < .06 ? 0 : p < .1 ? ss(p, .06, .1) * 280 : p < .95 ? 280 + 600 * Math.min(ss(p, .1, .26), 1 - ss(p, .78, .95)) : 280 * (1 - ss(p, .95, .99));
+  const phase = p < .05 ? 'At the gate' : p < .09 ? 'Taxiing' : p < .24 ? 'Climbing' : p < .8 ? 'Cruising' : p < .95 ? 'Descending' : 'Landed';
+  el.phase.textContent = phase; el.alt.textContent = nf(alt) + ' ft'; el.spd.textContent = nf(spd) + ' km/h';
+  el.left.textContent = p >= .95 ? 'Arrived' : `${nf(trip.km * (1 - f))} km · ${fmtDuration(Math.round(trip.min * (1 - f)))}`;
+  el.bar.style.transform = `scaleX(${f})`;
+  const vis = (n, o) => { n.style.opacity = o; n.style.visibility = o > .01 ? 'visible' : 'hidden'; };
+  vis(el.intro, 1 - ss(p, .02, .07));
+  el.intro.style.transform = (mobile ? '' : 'translateY(-50%) ') + `translateX(${-ss(p, .02, .07) * 60}px)`;
+  vis(el.hud, ss(p, .04, .08));
+  vis(el.onboard, ss(p, .36, .42) * (1 - ss(p, .66, .72)));
+  vis(el.arrive, ss(p, .955, .985));
+  vis(el.cue, 1 - ss(p, 0, .03));
+  el.stamp.style.opacity = ss(p, .96, .98);
+  el.stamp.style.transform = `rotate(-10deg) scale(${1.8 - .8 * ss(p, .96, .98)})`;
+  if (p > .96) $('[data-a-time]').textContent = `It's ${localTime(trip.dest.tz)} here. Kigali is at ${localTime(KGL.tz)}.`;
+}
+choose(trip.dest);
+ScrollTrigger.create({
+  trigger: '[data-flight]', start: 'top top', end: 'bottom bottom', scrub: reduced ? false : .6,
+  onUpdate: (s) => update(s.progress)
+});
+ScrollTrigger.create({ trigger: '[data-flight]', start: 'top bottom', end: 'bottom top', onToggle: (s) => globe && (s.isActive ? globe.start() : globe.stop()) });
+if (globe && scrollY < innerHeight * 2) globe.start();
+$('[data-again]').addEventListener('click', () => go(0));
+if (!reduced) gsap.from('[data-intro] > *', { y: 50, autoAlpha: 0, stagger: .08, duration: 1.1, ease: 'power3.out', delay: .2 });
+
+/* routes grid */
+{
+  const regions = ['All', ...new Set(DEST.map((d) => d.region))];
+  const fwrap = $('[data-filters]'), grid = $('[data-grid]');
+  regions.forEach((r, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = r; b.setAttribute('aria-pressed', i ? 'false' : 'true');
+    b.addEventListener('click', () => {
+      $$('button', fwrap).forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      const show = $$('.card', grid).filter((c) => r === 'All' || c.dataset.region === r);
+      $$('.card', grid).forEach((c) => (c.hidden = !show.includes(c)));
+      if (!reduced) gsap.fromTo(show, { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: .03, duration: .45, ease: 'power2.out' });
+    });
+    fwrap.append(b);
+  });
+  DEST.forEach((d) => {
+    const { km, min } = info(d);
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'card'; c.dataset.region = d.region;
+    c.innerHTML = '<div class="code"></div><div class="city"></div><div class="meta"><span class="a"></span><span class="b"></span></div><span class="fly">Fly it ↑</span>';
+    $('.code', c).textContent = d.code; $('.city', c).textContent = `${d.city}, ${d.country}`;
+    $('.a', c).textContent = `${nf(km)} km · about ${fmtDuration(min)}`;
+    $('.b', c).textContent = localTime(d.tz);
+    if (d.note) { const n = document.createElement('span'); n.className = 'new'; n.textContent = d.note; c.append(n); }
+    c.setAttribute('aria-label', `Fly Kigali to ${d.city}`);
+    c.addEventListener('click', () => choose(d, true));
+    grid.append(c);
+  });
+  if (!reduced) gsap.from('.card', { y: 40, autoAlpha: 0, stagger: .03, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: grid, start: 'top 85%' } });
+}
+$$('[data-n]').forEach((n) => ScrollTrigger.create({ trigger: n, start: 'top 90%', once: true, onEnter: () => { const o = { v: 0 }; gsap.to(o, { v: +n.dataset.n, duration: reduced ? 0 : 1.2, ease: 'power2.out', onUpdate: () => (n.textContent = Math.round(o.v)) }); } }));
+if (!reduced) $$('.routes h2, .fleet h2, .cta h2').forEach((h) => gsap.from(h, { y: 60, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: h, start: 'top 88%' } }));

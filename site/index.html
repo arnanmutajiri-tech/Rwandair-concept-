@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RwandAir · Kigali to anywhere (concept)</title>
+<meta name="description" content="A concept website for RwandAir. Pick a destination, then scroll to fly it from Kigali on a 3D globe, with a live flight panel and a boarding pass that lands with you.">
+<meta name="theme-color" content="#061a3a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#routes">Skip to routes</a>
+<header class="nav" data-nav>
+  <a class="brand" href="#top" aria-label="Home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+    <span>RwandAir</span><em>concept</em>
+  </a>
+  <nav aria-label="Main"><a href="#top">Fly a route</a><a href="#routes">All routes</a><a href="#fleet">Fleet</a></nav>
+  <a class="btn btn-sun" href="https://www.rwandair.com" target="_blank" rel="noopener"><span class="long">Book on rwandair.com</span><span class="short">Book</span> ↗</a>
+</header>
+
+<main id="top">
+  <section class="flight" data-flight aria-label="Fly a route">
+    <div class="stage">
+      <canvas class="globe" data-globe aria-hidden="true"></canvas>
+
+      <div class="intro" data-intro>
+        <p class="eyebrow">Concept · Kigali, Rwanda</p>
+        <h1>Kigali<br>to anywhere.</h1>
+        <p class="lede">Choose where you're going. Then scroll, and fly it.</p>
+        <div class="picker" role="listbox" aria-label="Destination" data-picker></div>
+      </div>
+
+      <aside class="pass" data-pass aria-label="Your boarding pass">
+        <div class="pass-top">
+          <span>Boarding pass</span><span data-p-date></span>
+        </div>
+        <div class="pass-route">
+          <div><b>KGL</b><small>Kigali</small></div>
+          <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h34M30 1l6 5-6 5"/></svg>
+          <div class="r"><b data-p-code>LHR</b><small data-p-city>London</small></div>
+        </div>
+        <label class="pass-name"><span>Passenger</span><input data-p-name maxlength="22" placeholder="Your name" autocomplete="off" spellcheck="false"></label>
+        <div class="pass-grid">
+          <div><span>Seat</span><b data-p-seat>14A</b></div>
+          <div><span>Gate</span><b data-p-gate>3</b></div>
+          <div><span>Flight time</span><b data-p-dur></b></div>
+          <div><span>Distance</span><b data-p-dist></b></div>
+        </div>
+        <p class="pass-stamp" data-p-stamp>Landed</p>
+      </aside>
+
+      <div class="hud" data-hud aria-live="off">
+        <div><span>Phase</span><b data-h-phase>At the gate</b></div>
+        <div><span>Altitude</span><b data-h-alt>0 ft</b></div>
+        <div><span>Speed</span><b data-h-spd>0 km/h</b></div>
+        <div><span>To go</span><b data-h-left></b></div>
+        <div class="bar"><i data-h-bar></i></div>
+      </div>
+
+      <div class="onboard" data-onboard>
+        <p class="eyebrow">On this flight</p>
+        <p class="onboard-text" data-onboard-text></p>
+      </div>
+
+      <div class="arrive" data-arrive>
+        <p class="eyebrow">Welcome to</p>
+        <h2 data-a-city>London</h2>
+        <p class="lede" data-a-time></p>
+        <button type="button" class="btn btn-ghost" data-again>Fly somewhere else</button>
+      </div>
+
+      <p class="cue" data-cue><span></span>Scroll to take off</p>
+    </div>
+  </section>
+
+  <section class="routes" id="routes">
+    <div class="wrap">
+      <p class="eyebrow">All routes from Kigali</p>
+      <h2>Seventeen cities.<br><span class="sun">One hub.</span></h2>
+      <div class="filters" role="group" aria-label="Region" data-filters></div>
+      <div class="grid" data-grid></div>
+      <p class="note">Routes are a selection taken from public route information. Flight times are estimates from distance. Check rwandair.com for real schedules.</p>
+    </div>
+  </section>
+
+  <section class="fleet" id="fleet">
+    <div class="wrap fleet-grid">
+      <div>
+        <p class="eyebrow">The fleet</p>
+        <h2>Big jets for long nights,<br><span class="sun">small ones for short hops.</span></h2>
+        <p class="lede">Figures from public fleet information, August 2026.</p>
+      </div>
+      <dl class="fleet-list">
+        <div><dt data-n="4">0</dt><dd>Airbus A330<br><small>London, Brussels, Paris, Dubai</small></dd></div>
+        <div><dt data-n="8">0</dt><dd>Boeing 737<br><small>Across Africa and the Gulf</small></dd></div>
+        <div><dt data-n="4">0</dt><dd>Regional jets and props<br><small>CRJ900 and Dash 8</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <h2>Your seat is<br><span class="sun">waiting in Kigali.</span></h2>
+      <a class="btn btn-sun" href="https://www.rwandair.com" target="_blank" rel="noopener">Book on the official RwandAir site ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>RwandAir concept by Arnan Mutajiri. Not affiliated with RwandAir. Names belong to their owners.</p>
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+</footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
