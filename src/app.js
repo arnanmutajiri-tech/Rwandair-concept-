@@ -56,6 +56,11 @@ if (reduced) tk.v.removeAttribute('src'); else tk.v.src = mobile ? 'media/takeof
 const tkSeek = () => { const v = tk.v; if (tk.busy || !v.duration) return; const t = tk.want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; tk.busy = true; v.currentTime = t; };
 tk.v.addEventListener('seeked', () => { tk.busy = false; tkSeek(); });
 tk.v.addEventListener('loadedmetadata', tkSeek);
+/* real landing footage, scrubbed through the descent */
+const ld = { box: $('[data-landing]'), v: $('[data-landing-video]'), want: 0, busy: false, on: false };
+const ldSeek = () => { const v = ld.v; if (ld.busy || !v.duration) return; const t = ld.want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; ld.busy = true; v.currentTime = t; };
+ld.v.addEventListener('seeked', () => { ld.busy = false; ldSeek(); });
+ld.v.addEventListener('loadedmetadata', ldSeek);
 const win = $('[data-window]'); let winOn = false;
 
 /* flight progress */
@@ -79,6 +84,8 @@ function update(p) {
   vis(el.onboard, ss(p, .36, .42) * (1 - ss(p, .66, .72)));
   vis(tk.box, 1 - ss(p, .15, .21)); tk.want = ss(p, .025, .17); tkSeek();
   const wOn = p > .34 && p < .74; if (wOn !== winOn) { winOn = wOn; if (wOn) { if (!win.src) win.src = 'media/window.mp4'; if (!reduced) win.play().catch(() => {}); } else win.pause(); }
+  if (!reduced && p > .7 && !ld.on) { ld.on = true; ld.v.preload = 'auto'; ld.v.src = mobile ? 'media/landing-scrub-m.mp4' : 'media/landing-scrub.mp4'; }
+  vis(ld.box, reduced ? 0 : ss(p, .84, .88)); ld.want = ss(p, .86, .975); ldSeek();
   vis(el.arrive, ss(p, .955, .985));
   vis(el.cue, 1 - ss(p, 0, .03));
   el.stamp.style.opacity = ss(p, .96, .98);

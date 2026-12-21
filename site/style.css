@@ -141,6 +141,11 @@ h2{font-size:clamp(2.4rem,5.4vw,4.8rem)}
 
 :root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
 :root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
+:root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
+:root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
+:root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
+:root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
+:root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
 /* ===== peak kit (shared) ===== */
 .kit-loading body{overflow:hidden}
 .kit-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none}
@@ -197,3 +202,19 @@ h2{font-size:clamp(2.4rem,5.4vw,4.8rem)}
   .kit-marquee div{animation:none}
   .kit-loader::before,.kit-loader::after{transition-duration:.2s}
 }
+
+/* scroll-scrubbed film */
+.sfilm{position:relative;height:var(--film-h,340vh)}
+.film-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#05070d}
+.film-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.15) 55%,transparent),linear-gradient(0deg,rgba(0,0,0,.55),transparent 45%);pointer-events:none}
+.film-copy{position:absolute;left:clamp(1.2rem,6vw,6rem);right:clamp(1.2rem,6vw,6rem);bottom:clamp(4.5rem,13vh,8rem);color:#fff}
+.film-steps{display:grid}
+.film-steps>*{grid-area:1/1;align-self:end;opacity:0;will-change:opacity,transform}
+.film-steps h1,.film-steps h2{font-family:var(--kit-font,inherit);font-size:clamp(2.6rem,7vw,6.4rem);line-height:.95;letter-spacing:-.02em;text-shadow:0 10px 40px rgba(0,0,0,.4)}
+.film-steps p{max-width:32rem;margin-top:1rem;opacity:.85}
+.film-cue{position:absolute;right:clamp(1.2rem,4vw,3rem);bottom:2rem;color:#fff;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;opacity:.8}
+.film-flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.film-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.15)}
+.film-bar i{display:block;height:100%;background:var(--kit-accent);transform:scaleX(0);transform-origin:left}
+@media (prefers-reduced-motion:reduce){.sfilm{height:100vh}}

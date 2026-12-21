@@ -155,3 +155,34 @@ export function initKit(opts = {}) {
 
   return kit;
 }
+
+/* Scroll-scrubbed film section: <section class="sfilm" data-film> with a sticky stage,
+   a <video>, [data-fs] text steps and an optional .film-flash overlay. */
+export function scrubFilm(section, { src, srcMobile, flash = '#fff', steps = [] } = {}) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+  const v = section.querySelector('video'), bar = section.querySelector('.film-bar i');
+  const fl = section.querySelector('.film-flash'), shown = [...section.querySelectorAll('[data-fs]')];
+  if (fl) fl.style.background = flash;
+  const ss = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  if (reduced) { shown.forEach((s, i) => (s.style.opacity = i ? 0 : 1)); return; }
+  v.src = mobile && srcMobile ? srcMobile : src;
+  let want = 0, busy = false;
+  const seek = () => { if (busy || !v.duration) return; const t = want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; busy = true; v.currentTime = t; };
+  v.addEventListener('seeked', () => { busy = false; seek(); });
+  v.addEventListener('loadedmetadata', seek);
+  // steps: [[from, to], ...] in progress units; default spreads them evenly
+  const ranges = steps.length ? steps : shown.map((_, i) => [i / shown.length, (i + 1) / shown.length]);
+  const update = (p) => {
+    want = ss(p, 0, .97); seek();
+    if (bar) bar.style.transform = `scaleX(${p})`;
+    shown.forEach((s, i) => {
+      const [a, b] = ranges[i] || [0, 0];
+      const o = (i === 0 ? 1 : ss(p, a, a + .06)) * (1 - ss(p, b - .06, b));
+      s.style.opacity = o; s.style.transform = `translateY(${(1 - o) * (p < a + .06 ? 40 : -40)}px)`;
+    });
+    if (fl) fl.style.opacity = ss(p, .9, 1);
+  };
+  ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', onUpdate: (st) => update(st.progress), onRefresh: (st) => update(st.progress) });
+  update(0);
+}
