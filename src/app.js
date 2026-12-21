@@ -1,3 +1,4 @@
+import { initKit } from './kit.js';
 import { KGL, DEST, distanceKm, flightMinutes, fmtDuration, localTime, onboardPlan } from './data.js';
 import { createGlobe } from './globe.js';
 
@@ -130,3 +131,6 @@ if (!reduced) {
   gsap.fromTo('[data-cabin-img]', { yPercent: -12 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '[data-cabin]', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.from('.cabin-copy > *', { y: 50, autoAlpha: 0, stagger: .1, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '[data-cabin]', start: 'top 55%' } });
 }
+
+/* peak kit: loader, curtain jumps, section wipes, cursor, magnetic, progress ring, F for full view */
+initKit({ lenis: () => lenis, topLabel: 'Kigali' });

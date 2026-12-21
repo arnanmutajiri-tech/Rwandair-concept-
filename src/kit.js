@@ -1,0 +1,157 @@
+/* Shared "peak" kit for Arnan's sites: loader, curtain jumps, section wipes,
+   cursor, magnetic buttons, progress ring, F for full view.
+   Needs GSAP + ScrollTrigger loaded globally. CSP-safe (no inline styles in HTML). */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+export function initKit(opts = {}) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const getLenis = opts.lenis || (() => null);
+  const kit = {};
+
+  /* ---------- loader: counter, then the two halves slide away ---------- */
+  const loader = $('[data-kit-loader]');
+  if (loader) {
+    const num = $('[data-kit-num]', loader);
+    if (!reduced) gsap.globalTimeline.pause();
+    document.documentElement.classList.add('kit-loading');
+    const t0 = performance.now(), minMs = reduced ? 0 : 1400;
+    let done = false, finished = false;
+    const finish = () => {
+      if (finished) return; finished = true;
+      if (num) num.textContent = '100';
+      loader.classList.add('kit-out');
+      document.documentElement.classList.remove('kit-loading');
+      setTimeout(() => {
+        gsap.globalTimeline.resume();
+        ScrollTrigger.refresh();
+        document.dispatchEvent(new CustomEvent('kit:revealed'));
+      }, reduced ? 0 : 380);
+      setTimeout(() => loader.remove(), 1500);
+    };
+    // counter follows real time, so a busy main thread can't stall it
+    const tick = () => {
+      if (finished) return;
+      const t = performance.now() - t0;
+      const v = done ? Math.min(100, 92 + (t - doneAt) / 4) : Math.min(92, (t / 2600) * 92);
+      if (num) num.textContent = String(Math.round(v)).padStart(3, '0');
+      setTimeout(tick, 40);
+    };
+    let doneAt = 0;
+    const ready = () => {
+      if (done) return; done = true; doneAt = performance.now() - t0;
+      setTimeout(finish, Math.max(350, minMs - doneAt));
+    };
+    if (document.readyState === 'complete') ready(); else addEventListener('load', ready, { once: true });
+    setTimeout(ready, 5000);
+    tick();
+  }
+
+  /* ---------- curtain jump for in-page nav links ---------- */
+  const curtain = document.createElement('div'); curtain.className = 'kit-curtain'; curtain.setAttribute('aria-hidden', 'true');
+  curtain.innerHTML = '<span></span>'; document.body.append(curtain);
+  const jump = (target, label) => {
+    const lenis = getLenis();
+    const go = () => {
+      const y = target === 0 ? 0 : target.getBoundingClientRect().top + scrollY;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y);
+      ScrollTrigger.update();
+    };
+    if (reduced) return go();
+    $('span', curtain).textContent = label || '';
+    const tl = gsap.timeline();
+    tl.set(curtain, { display: 'grid', yPercent: 100 })
+      .to(curtain, { yPercent: 0, duration: .55, ease: 'power4.inOut' })
+      .call(go)
+      .to(curtain, { yPercent: -100, duration: .6, ease: 'power4.inOut', delay: .12 })
+      .set(curtain, { display: 'none' });
+  };
+  kit.jump = jump;
+  const navSel = opts.navLinks || 'a[href^="#"]:not(.skip)';
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest(navSel); if (!a) return;
+    const id = a.getAttribute('href');
+    const el = id === '#top' || id === '#' ? 0 : $(id);
+    if (el === null) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    jump(el, (a.dataset.label || a.textContent).replace(/\s+\d+$/, '').replace(/[↗↑]/g, '').trim());
+  }, true);
+
+  /* ---------- section wipes: rounded inset opens as the section arrives ---------- */
+  if (!reduced) $$('[data-wipe]').forEach((sec) => {
+    gsap.fromTo(sec, { clipPath: 'inset(9% 5% 0% 5% round 40px)' }, {
+      clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+      scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top 35%', scrub: true }
+    });
+  });
+
+  /* ---------- cursor dot + ring ---------- */
+  if (fine && !reduced && opts.cursor !== false) {
+    const c = document.createElement('div'); c.className = 'kit-cursor'; c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = '<i class="dot"></i><i class="ring"><b></b></i>'; document.body.append(c); document.documentElement.classList.add('kit-has-cursor');
+    const dot = $('.dot', c), ring = $('.ring', c), lab = $('b', c);
+    const dx = gsap.quickTo(dot, 'x', { duration: .08 }), dy = gsap.quickTo(dot, 'y', { duration: .08 });
+    const rx = gsap.quickTo(ring, 'x', { duration: .45, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: .45, ease: 'power3' });
+    addEventListener('pointermove', (e) => { c.classList.add('on'); dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
+    document.addEventListener('pointerleave', () => c.classList.remove('on'));
+    document.addEventListener('pointerover', (e) => {
+      const t = e.target.closest('a, button, [data-cursor], input, select, label, canvas');
+      const text = t && t.dataset.cursor;
+      c.classList.toggle('big', !!t && !(t.tagName === 'CANVAS' && !text));
+      c.classList.toggle('label', !!text); lab.textContent = text || '';
+    });
+    document.addEventListener('pointerdown', () => c.classList.add('down'));
+    document.addEventListener('pointerup', () => c.classList.remove('down'));
+  }
+
+  /* ---------- magnetic buttons ---------- */
+  if (fine && !reduced) $$(opts.magnetic || '.btn, [data-magnetic]').forEach((b) => {
+    if (b.closest('dialog')) return;
+    const xTo = gsap.quickTo(b, 'x', { duration: .5, ease: 'power3' }), yTo = gsap.quickTo(b, 'y', { duration: .5, ease: 'power3' });
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * .3); yTo((e.clientY - r.top - r.height / 2) * .4); });
+    b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+
+  /* ---------- back-to-top progress ring ---------- */
+  {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kit-top'; b.setAttribute('aria-label', 'Back to top');
+    b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21"/><path d="M24 31V17M18 23l6-6 6 6"/></svg>';
+    document.body.append(b);
+    const p = $('.p', b), len = 2 * Math.PI * 21; p.style.strokeDasharray = len;
+    const upd = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const f = max > 0 ? scrollY / max : 0;
+      p.style.strokeDashoffset = len * (1 - f);
+      b.classList.toggle('show', scrollY > innerHeight * .8);
+    };
+    addEventListener('scroll', upd, { passive: true }); upd();
+    b.addEventListener('click', () => jump(0, opts.topLabel || 'Top'));
+  }
+
+  /* ---------- F for full view, Esc to leave ---------- */
+  {
+    const can = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+    const hint = document.createElement('p'); hint.className = 'kit-hint'; hint.setAttribute('aria-live', 'polite');
+    document.body.append(hint);
+    let ht = 0;
+    const say = (t) => { hint.textContent = t; hint.classList.add('show'); clearTimeout(ht); ht = setTimeout(() => hint.classList.remove('show'), 2600); };
+    const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const toggle = () => {
+      if (!can) return;
+      if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el).catch?.(() => {}); }
+    };
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'f' && e.key !== 'F') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target; if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      e.preventDefault(); toggle();
+    });
+    document.addEventListener('fullscreenchange', () => say(isFull() ? 'Full view on. Press Esc to leave.' : 'Full view off. Press F to go back in.'));
+    if (can && fine) document.addEventListener('kit:revealed', () => setTimeout(() => say('Press F for full view'), 1800), { once: true });
+  }
+
+  return kit;
+}
