@@ -165,3 +165,24 @@ if (!reduced) {
 
 /* peak kit: loader, curtain jumps, section wipes, cursor, magnetic, progress ring, F for full view */
 initKit({ lenis: () => lenis, topLabel: 'Kigali' });
+
+/* Plan it: a route picker that hands you to the official site */
+{
+  const f = document.querySelector('[data-planner]');
+  if (f) {
+    const from = f.querySelector('[data-pl-from]'), to = f.querySelector('[data-pl-to]'), sum = f.querySelector('[data-pl-sum]');
+    const all = [KGL, ...DEST];
+    const fill = (sel, list, v) => { sel.textContent = ''; list.forEach((d) => { const o = document.createElement('option'); o.value = d.code; o.textContent = `${d.city} (${d.code})`; sel.append(o); }); sel.value = v; };
+    fill(from, all, 'KGL'); fill(to, DEST, DEST[0].code);
+    const upd = () => {
+      // every RwandAir route runs through Kigali: away from KGL means the other end is KGL
+      const want = from.value === 'KGL' ? DEST : [KGL];
+      if (to.options.length !== want.length) fill(to, want, want[0].code);
+      const d = new FormData(f), A = (+d.get('ad') || 0), C = (+d.get('ch') || 0), I = (+d.get('inf') || 0);
+      const a = all.find((x) => x.code === from.value), b = all.find((x) => x.code === to.value);
+      const ppl = [A && `${A} adult${A > 1 ? 's' : ''}`, C && `${C} child${C > 1 ? 'ren' : ''}`, I && `${I} infant${I > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+      sum.textContent = `${d.get('trip')}: ${a.city} → ${b.city} · ${d.get('cabin')} · ${ppl || 'no passengers yet'}`;
+    };
+    f.addEventListener('input', upd); f.addEventListener('change', upd); f.addEventListener('submit', (e) => e.preventDefault()); upd();
+  }
+}

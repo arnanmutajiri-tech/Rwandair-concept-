@@ -18,7 +18,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
     <span>RwandAir</span><em>concept</em>
   </a>
-  <nav aria-label="Main"><a href="#top">Fly a route</a><a href="#routes">All routes</a><a href="#fleet">Fleet</a></nav>
+  <nav aria-label="Main"><a href="#top">Fly a route</a><a href="#routes">All routes</a><a href="#fleet">Fleet</a><a href="#plan">Plan it</a><a href="#stopover">Stopover</a></nav>
   <a class="btn btn-sun" href="https://www.rwandair.com" target="_blank" rel="noopener"><span class="long">Book on rwandair.com</span><span class="short">Book</span> ↗</a>
 </header>
 
@@ -131,10 +131,63 @@
         <article><h3>Fares</h3><p>Prices change every day with the season and the fare type. This concept doesn't show fares, so check the live price on the official site before you book.</p></article>
         <article><h3>Arriving in Kigali</h3><p>You land at Kigali International Airport (KGL). Every nationality can get a visa on arrival, and many travellers get it free.</p></article>
         <article><h3>Bags of the plastic kind</h3><p>Rwanda bans plastic bags, so leave them at home. Bags are checked when you arrive.</p></article>
-        <article><h3>Check-in</h3><p>Check in online or at the airport. Arrival and counter closing times depend on your route, so check the official page before you leave home.</p><a class="know-link" href="https://www.rwandair.com/check-in" target="_blank" rel="noopener">Check-in times ↗</a></article>
+        <article><h3>Check-in</h3><p>Online check-in opens 48 hours before departure, on the website or the RwandAir app. Airport counter times depend on your route.</p><a class="know-link" href="https://www.rwandair.com/check-in" target="_blank" rel="noopener">Check-in times ↗</a></article>
         <article><h3>Visa for Rwanda</h3><p>Every nationality can get a visa on arrival in Kigali, and many get it free. See the full rules before you fly.</p><a class="know-link" href="https://visit-rwanda-plus.vercel.app/#know" target="_blank" rel="noopener">Visa info ↗</a></article>
       </div>
       <p class="know-src">Baggage and cabin details from rwandair.com, checked December 2026. <a href="https://www.rwandair.com/information/prepare-to-fly/baggage-allowance" target="_blank" rel="noopener">Baggage allowance ↗</a></p>
+    </div>
+  </section>
+
+  <section class="plan" id="plan" data-wipe aria-label="Plan your trip">
+    <div class="wrap">
+      <p class="eyebrow">Plan it</p>
+      <h2>Pick a route.<br><span class="sun">Finish on rwandair.com.</span></h2>
+      <form class="planner" data-planner>
+        <div class="pl-trip" role="radiogroup" aria-label="Trip type">
+          <label><input type="radio" name="trip" value="Round trip" checked><span>Round trip</span></label>
+          <label><input type="radio" name="trip" value="One way"><span>One way</span></label>
+          <label><input type="radio" name="trip" value="Multi-city"><span>Multi-city</span></label>
+        </div>
+        <label class="pl-f"><small>From</small><select name="from" data-pl-from></select></label>
+        <label class="pl-f"><small>To</small><select name="to" data-pl-to></select></label>
+        <label class="pl-f"><small>Cabin</small><select name="cabin"><option>Economy</option><option>Business</option></select></label>
+        <label class="pl-f"><small>Adults (12+)</small><input name="ad" type="number" min="1" max="9" value="1"></label>
+        <label class="pl-f"><small>Children (2–11)</small><input name="ch" type="number" min="0" max="8" value="0"></label>
+        <label class="pl-f"><small>Infants (under 2)</small><input name="inf" type="number" min="0" max="4" value="0"></label>
+        <p class="pl-sum" data-pl-sum aria-live="polite"></p>
+        <a class="btn btn-sun" href="https://www.rwandair.com" target="_blank" rel="noopener">Search live fares on rwandair.com ↗</a>
+      </form>
+      <p class="know-src">This planner doesn't book or show prices. Fares, dates and seats are only on the official site and the RwandAir app (Google Play and App Store).</p>
+    </div>
+  </section>
+
+  <section class="stop" id="stopover" data-wipe aria-label="Kigali stopover">
+    <div class="wrap">
+      <p class="eyebrow">Kigali stopover</p>
+      <h2>Flying through Kigali?<br><span class="sun">Step outside for a day.</span></h2>
+      <div class="stop-grid">
+        <article><b>Kigali City Tour</b><span>from $89</span></article>
+        <article><b>Kimironko Market</b><span>from $100</span></article>
+        <article><b>Kigali Free-zone</b><span>from $79</span></article>
+        <article><b>Cultural Experience Tour</b><span>from $65</span></article>
+        <article><b>Memorial site</b><span>from $55</span></article>
+      </div>
+      <div class="extras">
+        <article><h3>DreamMiles</h3><p>RwandAir's frequent flyer programme. Earn miles on every flight, then use them for free tickets, cabin upgrades and extra luggage. There's a family account and partner offers too.</p></article>
+        <article><h3>Holidays</h3><p>Flight plus hotel, airport transfers and experiences in one booking, with car rental, travel insurance, an eVisa and an eSIM available on the official site.</p></article>
+        <article><h3>On board</h3><p>Choose your seat, ask for a special meal or mobility help, and read Inzozi, the inflight magazine. Ikaze Duty-free is sold on board.</p></article>
+      </div>
+      <div class="ofc-mail">
+        <h3>Talk to RwandAir</h3>
+        <ul>
+          <li><span>Reservations</span><a href="mailto:reservations@rwandair.com">reservations@rwandair.com</a></li>
+          <li><span>Customer care</span><a href="mailto:care@rwandair.com">care@rwandair.com</a></li>
+          <li><span>Lost bags</span><a href="mailto:baggageclaims@rwandair.com">baggageclaims@rwandair.com</a></li>
+          <li><span>DreamMiles</span><a href="mailto:DreamMiles@rwandair.com">DreamMiles@rwandair.com</a></li>
+          <li><span>Cargo</span><a href="mailto:Cargo@rwandair.com">Cargo@rwandair.com</a></li>
+        </ul>
+      </div>
+      <p class="know-src">Stopover prices are per person, as listed on rwandair.com in December 2026. They can change, so confirm on the official site.</p>
     </div>
   </section>
 

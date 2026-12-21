@@ -166,7 +166,9 @@ export function scrubFilm(section, { src, srcMobile, flash = '#fff', steps = [] 
   if (fl) fl.style.background = flash;
   const ss = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   if (reduced) { shown.forEach((s, i) => (s.style.opacity = i ? 0 : 1)); return; }
-  v.src = mobile && srcMobile ? srcMobile : src;
+  // load the film only when its section is near, so the first screen opens fast
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); v.preload = 'auto'; v.src = mobile && srcMobile ? srcMobile : src; } }, { rootMargin: '150% 0px' });
+  io.observe(section);
   let want = 0, busy = false;
   const seek = () => { if (busy || !v.duration) return; const t = want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; busy = true; v.currentTime = t; };
   v.addEventListener('seeked', () => { busy = false; seek(); });
