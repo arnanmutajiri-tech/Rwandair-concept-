@@ -1,6 +1,7 @@
-import { initKit } from './kit.js';
+import { initKit, initFullView } from './kit.js';
 import { KGL, DEST, distanceKm, flightMinutes, fmtDuration, localTime, onboardPlan } from './data.js';
 import { createGlobe } from './globe.js';
+initFullView();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

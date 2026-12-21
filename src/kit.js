@@ -129,29 +129,7 @@ export function initKit(opts = {}) {
     b.addEventListener('click', () => jump(0, opts.topLabel || 'Top'));
   }
 
-  /* ---------- F for full view, Esc to leave ---------- */
-  {
-    const can = document.fullscreenEnabled || document.webkitFullscreenEnabled;
-    const hint = document.createElement('p'); hint.className = 'kit-hint'; hint.setAttribute('aria-live', 'polite');
-    document.body.append(hint);
-    let ht = 0;
-    const say = (t) => { hint.textContent = t; hint.classList.add('show'); clearTimeout(ht); ht = setTimeout(() => hint.classList.remove('show'), 2600); };
-    const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
-    const toggle = () => {
-      if (!can) return;
-      if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      else { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen).call(el).catch?.(() => {}); }
-    };
-    addEventListener('keydown', (e) => {
-      if (e.key !== 'f' && e.key !== 'F') return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target; if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
-      if (document.querySelector('dialog[open]')) return;
-      e.preventDefault(); toggle();
-    });
-    document.addEventListener('fullscreenchange', () => say(isFull() ? 'Full view on. Press Esc to leave.' : 'Full view off. Press F to go back in.'));
-    if (can && fine) document.addEventListener('kit:revealed', () => setTimeout(() => say('Press F for full view'), 1800), { once: true });
-  }
+  initFullView();
 
   return kit;
 }
@@ -187,4 +165,39 @@ export function scrubFilm(section, { src, srcMobile, flash = '#fff', steps = [] 
   };
   ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', onUpdate: (st) => update(st.progress), onRefresh: (st) => update(st.progress) });
   update(0);
+}
+
+/* F for full view, Esc to leave. Runs first thing in app.js, so nothing later on the page can stop it. */
+export function initFullView() {
+  if (window.__kitFullView) return; window.__kitFullView = true;
+  {
+    const can = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+    const hint = document.createElement('p'); hint.className = 'kit-hint'; hint.setAttribute('aria-live', 'polite');
+    document.body.append(hint);
+    let ht = 0;
+    const say = (t) => { hint.textContent = t; hint.classList.add('show'); clearTimeout(ht); ht = setTimeout(() => hint.classList.remove('show'), 2600); };
+    const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+    // if the browser won't allow real full screen (an embedded preview, some phones), fall back to an
+    // immersive view: the menu and buttons hide so the site fills the window
+    const html = document.documentElement;
+    const immersive = (on) => { html.classList.toggle('kit-immersive', on); say(on ? 'Full view on. Press Esc or F to leave.' : 'Full view off. Press F to go back in.'); };
+    const toggle = () => {
+      if (html.classList.contains('kit-immersive')) return immersive(false);
+      if (isFull()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      const fn = can && (html.requestFullscreen || html.webkitRequestFullscreen);
+      if (!fn) return immersive(true);
+      try { const r = fn.call(html); if (r && r.catch) r.catch(() => immersive(true)); } catch (err) { immersive(true); }
+    };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.classList.contains('kit-immersive')) immersive(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyF' && e.key !== 'f' && e.key !== 'F') return;
+      if (e.repeat) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target; if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+      if (document.querySelector('dialog[open]')) return;
+      e.preventDefault(); toggle();
+    }, true);
+    document.addEventListener('fullscreenchange', () => say(isFull() ? 'Full view on. Press Esc to leave.' : 'Full view off. Press F to go back in.'));
+    if (can && matchMedia('(hover: hover) and (pointer: fine)').matches) document.addEventListener('kit:revealed', () => setTimeout(() => say('Press F for full view'), 1800), { once: true });
+  }
 }

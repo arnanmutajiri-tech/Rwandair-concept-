@@ -279,3 +279,4 @@ h2{font-size:clamp(2.4rem,5.4vw,4.8rem)}
 .film-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.15)}
 .film-bar i{display:block;height:100%;background:var(--kit-accent);transform:scaleX(0);transform-origin:left}
 @media (prefers-reduced-motion:reduce){.sfilm{height:100vh}}
+html.kit-immersive [data-nav],html.kit-immersive .kit-top,html.kit-immersive .to-top{opacity:0!important;pointer-events:none!important;transition:opacity .4s}
