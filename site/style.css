@@ -146,6 +146,15 @@ h2{font-size:clamp(2.4rem,5.4vw,4.8rem)}
 :root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
 :root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
 :root{--kit-bg:#030d20;--kit-ink:#eaf1ff;--kit-accent:#ffc93c;--kit-on-accent:#061a3a;--kit-font:var(--head)}
+/* ===== flight sky, destination tint, foil pass ===== */
+.flight .stage{--sky-top:#1d2f66;--sky-mid:#c9627a;--sky-low:#ffb070;--dest:#e9b44c;background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-mid) 62%,var(--sky-low) 100%)}
+.flight .stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 85% 15%,color-mix(in srgb,var(--dest) 30%,transparent),transparent 70%);transition:background .8s}
+.pass{overflow:hidden}
+.pass .foil{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;background:radial-gradient(40% 60% at var(--fx,30%) var(--fy,20%),rgba(255,255,255,.55),transparent 70%),linear-gradient(115deg,transparent 20%,rgba(255,120,200,.35) 35%,rgba(120,220,255,.4) 45%,rgba(255,235,120,.35) 55%,transparent 70%);background-size:100% 100%,250% 100%;animation:foil 6s linear infinite}
+.pass::before,.pass::after{background:var(--sky-mid)}
+@keyframes foil{from{background-position:0 0,100% 0}to{background-position:0 0,-150% 0}}
+@media (prefers-reduced-motion:reduce){.pass .foil{animation:none}}
+
 /* ===== peak kit (shared) ===== */
 .kit-loading body{overflow:hidden}
 .kit-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;pointer-events:none}

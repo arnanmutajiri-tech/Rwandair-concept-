@@ -37,6 +37,7 @@ $('[data-p-date]').textContent = new Date().toLocaleDateString('en-GB', { day: '
 }
 function choose(d, scrollUp) {
   trip.dest = d; const { km, min } = info(d); trip.km = km; trip.min = min;
+  document.querySelector('.flight .stage').style.setProperty('--dest', TINT[d.region] || '#e9b44c');
   DEST.forEach((x) => x.btn.setAttribute('aria-selected', x === d ? 'true' : 'false'));
   $('[data-p-code]').textContent = d.code; $('[data-p-city]').textContent = d.city;
   $('[data-p-dur]').textContent = fmtDuration(min); $('[data-p-dist]').textContent = nf(km) + ' km';
@@ -61,14 +62,37 @@ const ld = { box: $('[data-landing]'), v: $('[data-landing-video]'), want: 0, bu
 const ldSeek = () => { const v = ld.v; if (ld.busy || !v.duration) return; const t = ld.want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; ld.busy = true; v.currentTime = t; };
 ld.v.addEventListener('seeked', () => { ld.busy = false; ldSeek(); });
 ld.v.addEventListener('loadedmetadata', ldSeek);
-const win = $('[data-window]'); let winOn = false;
+const win = $('[data-window]');
+{ const pass = $('[data-pass]'), foil = document.createElement('i'); foil.className = 'foil'; foil.setAttribute('aria-hidden', 'true'); pass.append(foil);
+  pass.addEventListener('pointermove', (e) => { const r = pass.getBoundingClientRect(); pass.style.setProperty('--fx', ((e.clientX - r.left) / r.width * 100) + '%'); pass.style.setProperty('--fy', ((e.clientY - r.top) / r.height * 100) + '%'); }); } let winOn = false;
+
+
+/* sky that follows the flight, tinted by where you're going */
+const SKY = [
+  [0, ['#1d2f66', '#c9627a', '#ffb070']],   // dawn at the gate
+  [.1, ['#14306e', '#3f62b0', '#f2a46c']],
+  [.24, ['#04112e', '#0b2a63', '#1b3f86']], // climbing into blue
+  [.4, ['#010714', '#061a40', '#0b2a63']],  // night cruise, stars
+  [.78, ['#030a1f', '#0a2350', '#123570']],
+  [.9, ['#24184a', '#8a3f6e', '#ff8a4c']],  // sunset descent
+  [1, ['#1a1838', '#5b2f62', '#e2744a']]
+];
+const TINT = { 'East Africa': '#e9b44c', 'Southern Africa': '#d9773b', 'Central Africa': '#3fae7a', 'West Africa': '#f08a24', 'Middle East': '#f3c86b', Europe: '#9fb4d8' };
+const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const lerpC = (a, b, k) => 'rgb(' + hx(a).map((v, i) => Math.round(v + (hx(b)[i] - v) * k)).join(',') + ')';
+const stageEl = document.querySelector('.flight .stage');
+function sky(p) {
+  let i = 0; while (i < SKY.length - 2 && p > SKY[i + 1][0]) i++;
+  const [a, ca] = SKY[i], [b, cb] = SKY[i + 1], k = Math.min(1, Math.max(0, (p - a) / (b - a)));
+  ['--sky-top', '--sky-mid', '--sky-low'].forEach((v, j) => stageEl.style.setProperty(v, lerpC(ca[j], cb[j], k)));
+}
 
 /* flight progress */
 let lastP = 0;
 const el = { intro: $('[data-intro]'), hud: $('[data-hud]'), onboard: $('[data-onboard]'), arrive: $('[data-arrive]'), cue: $('[data-cue]'), stamp: $('[data-p-stamp]'), pass: $('[data-pass]'),
   phase: $('[data-h-phase]'), alt: $('[data-h-alt]'), spd: $('[data-h-spd]'), left: $('[data-h-left]'), bar: $('[data-h-bar]') };
 function update(p) {
-  lastP = p;
+  lastP = p; sky(p);
   globe && globe.setProgress(p);
   const f = ss(p, .06, .94), climb = ss(p, .07, .24), desc = 1 - ss(p, .8, .95);
   const alt = 37000 * Math.min(climb, desc);
