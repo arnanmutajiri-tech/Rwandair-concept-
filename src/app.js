@@ -109,7 +109,7 @@ function update(p) {
   vis(el.hud, ss(p, .04, .08));
   vis(el.onboard, ss(p, .36, .42) * (1 - ss(p, .66, .72)));
   vis(tk.box, 1 - ss(p, .15, .21)); tk.want = ss(p, .025, .17); tkSeek();
-  const wOn = p > .34 && p < .74; if (wOn !== winOn) { winOn = wOn; if (wOn) { if (!win.src) win.src = 'media/window.mp4'; if (!reduced) win.play().catch(() => {}); } else win.pause(); }
+  const wOn = p > .34 && p < .74; if (wOn !== winOn) { winOn = wOn; if (wOn) { if (!win.src) win.src = 'media/window-hd.mp4'; if (!reduced) win.play().catch(() => {}); } else win.pause(); }
   if (!reduced && p > .7 && !ld.on) { ld.on = true; ld.v.preload = 'auto'; ld.v.src = mobile ? 'media/landing-scrub-m.mp4' : 'media/landing-scrub.mp4'; }
   vis(ld.box, reduced ? 0 : ss(p, .84, .88)); ld.want = ss(p, .86, .975); ldSeek();
   vis(el.arrive, ss(p, .955, .985));

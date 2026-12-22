@@ -45,7 +45,7 @@ h2{font-size:clamp(2.4rem,5.4vw,4.8rem)}
 .takeoff video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .takeoff::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,16,38,.88) 0%,rgba(4,16,38,.55) 38%,rgba(4,16,38,.05) 70%),linear-gradient(0deg,rgba(4,16,38,.6),transparent 30%)}
 @media (max-width:860px){.takeoff::after{background:linear-gradient(180deg,rgba(4,16,38,.9) 0%,rgba(4,16,38,.6) 55%,rgba(4,16,38,.2) 100%)}}
-.window{display:block;width:min(15rem,60%);aspect-ratio:434/388;object-fit:cover;border-radius:46% 46% 40% 40%/38% 38% 30% 30%;margin-bottom:1.2rem;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#0b2a63}
+.window{display:block;width:min(15rem,60%);aspect-ratio:720/642;object-fit:cover;border-radius:46% 46% 40% 40%/38% 38% 30% 30%;margin-bottom:1.2rem;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#0b2a63}
 @media (max-width:860px){.window{width:8.5rem;margin-bottom:.8rem}}
 .intro{position:absolute;left:clamp(1.2rem,5vw,5rem);top:50%;transform:translateY(-50%);width:min(34rem,44vw)}
 .intro h1{font-size:clamp(3.2rem,8vw,7.4rem)}
