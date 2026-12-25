@@ -1,4 +1,4 @@
-import { initKit, initFullView } from './kit.js';
+import { initKit, initFullView, prime } from './kit.js';
 import { KGL, DEST, distanceKm, flightMinutes, fmtDuration, localTime, onboardPlan } from './data.js';
 import { createGlobe } from './globe.js';
 import { createDepthView } from './depthview.js';
@@ -56,6 +56,7 @@ function choose(d, scrollUp) {
 /* real takeoff footage, scrubbed by scroll, then handed over to the globe */
 const tk = { box: $('[data-takeoff]'), v: $('[data-takeoff-video]'), want: 0, busy: false };
 if (reduced) tk.v.removeAttribute('src'); else tk.v.src = mobile ? 'media/takeoff-scrub-m.mp4' : 'media/takeoff-scrub.mp4';
+if (!reduced) prime(tk.v, () => { tk.busy = false; tkSeek(); });
 const tkSeek = () => { const v = tk.v; if (tk.busy || !v.duration) return; const t = tk.want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; tk.busy = true; v.currentTime = t; };
 tk.v.addEventListener('seeked', () => { tk.busy = false; tkSeek(); });
 tk.v.addEventListener('loadedmetadata', tkSeek);
@@ -110,7 +111,7 @@ function update(p) {
   vis(el.onboard, ss(p, .36, .42) * (1 - ss(p, .66, .72)));
   vis(tk.box, 1 - ss(p, .15, .21)); tk.want = ss(p, .025, .17); tkSeek();
   const wOn = p > .34 && p < .74; if (wOn !== winOn) { winOn = wOn; if (wOn) { if (!win.src) win.src = 'media/window-hd.mp4'; if (!reduced) win.play().catch(() => {}); } else win.pause(); }
-  if (!reduced && p > .7 && !ld.on) { ld.on = true; ld.v.preload = 'auto'; ld.v.src = mobile ? 'media/landing-scrub-m.mp4' : 'media/landing-scrub.mp4'; }
+  if (!reduced && p > .7 && !ld.on) { ld.on = true; ld.v.preload = 'auto'; ld.v.src = mobile ? 'media/landing-scrub-m.mp4' : 'media/landing-scrub.mp4'; prime(ld.v, () => { ld.busy = false; ldSeek(); }); }
   vis(ld.box, reduced ? 0 : ss(p, .84, .88)); ld.want = ss(p, .86, .975); ldSeek();
   vis(el.arrive, ss(p, .955, .985));
   vis(el.cue, 1 - ss(p, 0, .03));
@@ -166,7 +167,7 @@ if (!reduced) {
 }
 
 /* peak kit: loader, curtain jumps, section wipes, cursor, magnetic, progress ring, F for full view */
-initKit({ lenis: () => lenis, topLabel: 'Kigali' });
+initKit({ lenis: () => lenis, topLabel: 'Kigali', menuExtra: [['#know', 'Before you fly'], ['#contact', 'Contact']] });
 
 /* Plan it: a route picker that hands you to the official site */
 {

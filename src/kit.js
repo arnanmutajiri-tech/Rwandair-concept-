@@ -119,19 +119,56 @@ export function initKit(opts = {}) {
     b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21"/><path d="M24 31V17M18 23l6-6 6 6"/></svg>';
     document.body.append(b);
     const p = $('.p', b), len = 2 * Math.PI * 21; p.style.strokeDasharray = len;
+    // on a touch screen the button only shows while scrolling back up, so it never covers the words being read
+    const touch = !fine; let lastY = scrollY, up = false;
     const upd = () => {
+      if (Math.abs(scrollY - lastY) > 6) { up = scrollY < lastY; lastY = scrollY; }
       const max = document.documentElement.scrollHeight - innerHeight;
       const f = max > 0 ? scrollY / max : 0;
       p.style.strokeDashoffset = len * (1 - f);
-      b.classList.toggle('show', scrollY > innerHeight * .8);
+      b.classList.toggle('show', scrollY > innerHeight * .8 && (!touch || up));
     };
     addEventListener('scroll', upd, { passive: true }); upd();
     b.addEventListener('click', () => jump(0, opts.topLabel || 'Top'));
   }
 
   initFullView();
+  initPhoneMenu({ getLenis, extra: opts.menuExtra || [] });
 
   return kit;
+}
+
+/* Phones hide the row of links in the bar, so they get a menu button and a full-screen list instead. */
+function initPhoneMenu({ getLenis, extra }) {
+  const nav = $('[data-nav]'), row = nav && $('nav', nav); if (!row) return;
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'kit-burger'; btn.setAttribute('aria-label', 'Open the menu'); btn.setAttribute('aria-haspopup', 'dialog');
+  btn.innerHTML = '<i></i><i></i>'; nav.append(btn);
+  const dlg = document.createElement('dialog'); dlg.className = 'kit-menu'; dlg.setAttribute('aria-label', 'Menu'); dlg.setAttribute('data-lenis-prevent', '');
+  dlg.innerHTML = '<div class="kit-menu-in"><button type="button" class="kit-menu-x" aria-label="Close the menu"><i></i><i></i></button><ul></ul></div>';
+  const ul = $('ul', dlg);
+  const add = (href, html) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = href; a.innerHTML = html; li.append(a); ul.append(li); return a; };
+  $$('a', row).forEach((a) => add(a.getAttribute('href'), a.innerHTML)); extra.forEach(([href, t]) => add(href, t));
+  document.body.append(dlg);
+  const close = () => { if (dlg.open) dlg.close(); };
+  btn.addEventListener('click', () => {
+    // counters inside the bar (such as "My trip 2") can have changed since the page opened
+    $$('a', row).forEach((a, i) => { ul.children[i].firstChild.innerHTML = a.innerHTML; });
+    dlg.showModal(); document.documentElement.classList.add('kit-menu-open'); const l = getLenis(); l && l.stop();
+  });
+  dlg.addEventListener('close', () => { document.documentElement.classList.remove('kit-menu-open'); const l = getLenis(); l && l.start(); });
+  $('.kit-menu-x', dlg).addEventListener('click', close);
+  // runs before the curtain jump, which stops the click from going any further
+  addEventListener('click', (e) => { if (dlg.open && e.target.closest && e.target.closest('.kit-menu a')) close(); }, true);
+  addEventListener('resize', () => { if (dlg.open && getComputedStyle(btn).display === 'none') close(); });
+}
+
+/* iPhones don't load a film that is only ever moved by scrolling until it has been played once.
+   Start it muted and pause it straight away; in Low Power Mode that waits for the first touch. */
+export function prime(v, then) {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  v.muted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+  const go = () => Promise.resolve(v.play()).then(() => { v.pause(); then && then(); });
+  go().catch(() => addEventListener('touchend', () => { if (v.src) go().catch(() => {}); }, { once: true, passive: true }));
 }
 
 /* Scroll-scrubbed film section: <section class="sfilm" data-film> with a sticky stage,
@@ -145,7 +182,7 @@ export function scrubFilm(section, { src, srcMobile, flash = '#fff', steps = [] 
   const ss = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   if (reduced) { shown.forEach((s, i) => (s.style.opacity = i ? 0 : 1)); return; }
   // load the film only when its section is near, so the first screen opens fast
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); v.preload = 'auto'; v.src = mobile && srcMobile ? srcMobile : src; } }, { rootMargin: '150% 0px' });
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); v.preload = 'auto'; v.src = mobile && srcMobile ? srcMobile : src; prime(v, () => { busy = false; seek(); }); } }, { rootMargin: '150% 0px' });
   io.observe(section);
   let want = 0, busy = false;
   const seek = () => { if (busy || !v.duration) return; const t = want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; busy = true; v.currentTime = t; };

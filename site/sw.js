@@ -4,7 +4,7 @@
      picture is downloaded again and an unchanged one never is.
    - Films, comics and other big files: saved once the visitor has opened them. */
 var NAME = 'arnan';
-var VERSION = '7a09b8ecfa';
+var VERSION = '1ce0ebda5c';
 var CLEAN = true;
 var OLD = ['ag-core-', 'ag-comics-', 'f1-core-', 'f1-video-'];
 // path: [fingerprint, group]  c = pages, code, fonts  p = pictures  d = documents  x = big files
@@ -15,12 +15,17 @@ var FILES = {
 "fonts/inter-400.woff2": ["8909904ab6","c"],
 "fonts/inter-600.woff2": ["f9a06e79cd","c"],
 "fonts/inter-800.woff2": ["a7d0a50f15","c"],
+"img/app/apple-touch-icon.png": ["2711980038","p"],
+"img/app/icon-192.png": ["42ec30ecd8","p"],
+"img/app/icon-512.png": ["b7a28b6fec","p"],
+"img/app/icon-maskable-512.png": ["29e6f64142","p"],
 "img/hd/ra-kigali-night-depth.png": ["45728962fe","p"],
 "img/hd/ra-kigali-night-m.webp": ["7937edd87f","p"],
 "img/hd/ra-kigali-night.webp": ["35a0d066f9","p"],
-"index.html": ["7f5edf5504","c"],
-"js/app.js": ["5b7b4b48c8","c"],
+"index.html": ["447f0d0248","c"],
+"js/app.js": ["07bcc4d944","c"],
 "js/pwa.js": ["55fb175224","c"],
+"manifest.webmanifest": ["f190674f0b","c"],
 "media/cabin-s.webp": ["3df243beeb","p"],
 "media/cabin.webp": ["f0237c9a7e","p"],
 "media/landing-scrub-m.mp4": ["875b59034e","x"],
@@ -30,7 +35,7 @@ var FILES = {
 "media/takeoff-scrub.mp4": ["19fa911cd7","x"],
 "media/takeoff-start.jpg": ["9c162786dd","p"],
 "media/window-hd.mp4": ["ead7b8de08","p"],
-"style.css": ["fc7b63e855","c"],
+"style.css": ["1bcc66ad81","c"],
 "vendor/ScrollTrigger.min.js": ["b5bb360661","c"],
 "vendor/gsap.min.js": ["3d1bea374a","c"],
 "vendor/lenis.min.js": ["68d061916e","c"]
