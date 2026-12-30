@@ -55,7 +55,7 @@ function choose(d, scrollUp) {
 
 /* real takeoff footage, scrubbed by scroll, then handed over to the globe */
 const tk = { box: $('[data-takeoff]'), v: $('[data-takeoff-video]'), want: 0, busy: false };
-if (reduced) tk.v.removeAttribute('src'); else tk.v.src = mobile ? 'media/takeoff-scrub-m.mp4' : 'media/takeoff-scrub.mp4';
+if (reduced) tk.v.removeAttribute('src'); else tk.v.src = mobile ? (window.tvRatio ? 'media/takeoff-scrub-t.mp4' : 'media/takeoff-scrub-m.mp4') : 'media/takeoff-scrub.mp4';
 if (!reduced) prime(tk.v, () => { tk.busy = false; tkSeek(); });
 const tkSeek = () => { const v = tk.v; if (tk.busy || !v.duration) return; const t = tk.want * (v.duration - .05); if (Math.abs(v.currentTime - t) < .02) return; tk.busy = true; v.currentTime = t; };
 tk.v.addEventListener('seeked', () => { tk.busy = false; tkSeek(); });
@@ -106,12 +106,12 @@ function update(p) {
   el.bar.style.transform = `scaleX(${f})`;
   const vis = (n, o) => { n.style.opacity = o; n.style.visibility = o > .01 ? 'visible' : 'hidden'; };
   vis(el.intro, 1 - ss(p, .02, .07));
-  el.intro.style.transform = (mobile ? '' : 'translateY(-50%) ') + `translateX(${-ss(p, .02, .07) * 60}px)`;
+  el.intro.style.transform = (mobile && !window.tvRatio ? '' : 'translateY(-50%) ') + `translateX(${-ss(p, .02, .07) * 60}px)`;
   vis(el.hud, ss(p, .04, .08));
   vis(el.onboard, ss(p, .36, .42) * (1 - ss(p, .66, .72)));
   vis(tk.box, 1 - ss(p, .15, .21)); tk.want = ss(p, .025, .17); tkSeek();
   const wOn = p > .34 && p < .74; if (wOn !== winOn) { winOn = wOn; if (wOn) { if (!win.src) win.src = 'media/window-hd.mp4'; if (!reduced) win.play().catch(() => {}); } else win.pause(); }
-  if (!reduced && p > .7 && !ld.on) { ld.on = true; ld.v.preload = 'auto'; ld.v.src = mobile ? 'media/landing-scrub-m.mp4' : 'media/landing-scrub.mp4'; prime(ld.v, () => { ld.busy = false; ldSeek(); }); }
+  if (!reduced && p > .7 && !ld.on) { ld.on = true; ld.v.preload = 'auto'; ld.v.src = mobile ? (window.tvRatio ? 'media/landing-scrub-t.mp4' : 'media/landing-scrub-m.mp4') : 'media/landing-scrub.mp4'; prime(ld.v, () => { ld.busy = false; ldSeek(); }); }
   vis(ld.box, reduced ? 0 : ss(p, .84, .88)); ld.want = ss(p, .86, .975); ldSeek();
   vis(el.arrive, ss(p, .955, .985));
   vis(el.cue, 1 - ss(p, 0, .03));

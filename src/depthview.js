@@ -32,7 +32,7 @@ export function createDepthView(host, { layers, mobile = false, amount = 1, vign
   const canvas = document.createElement('canvas'); canvas.className = className; canvas.setAttribute('aria-hidden', 'true');
   host.prepend(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.6));
+  const sharp = () => renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 1.6)); sharp();
   const U = {
     tA: { value: BLANK }, dA: { value: BLANK }, tB: { value: BLANK }, dB: { value: BLANK },
     rA: { value: new THREE.Vector2(16, 9) }, rB: { value: new THREE.Vector2(16, 9) },
@@ -50,13 +50,14 @@ export function createDepthView(host, { layers, mobile = false, amount = 1, vign
     if (i < 0 || i >= layers.length) return null;
     if (cache[i]) return cache[i];
     const ly = layers[i], c = { ready: false, res: new THREE.Vector2(16, 9) };
-    c.tex = L.load(mobile && ly.srcM ? ly.srcM : ly.src, (t) => { c.res.set(t.image.width, t.image.height); c.ready = true; draw(); });
+    c.tex = L.load(mobile && ly.srcM ? (window.tvRatio ? ly.srcM.replace('-m.', '-t.') : ly.srcM) : ly.src, (t) => { c.res.set(t.image.width, t.image.height); c.ready = true; draw(); });
     c.tex.minFilter = THREE.LinearFilter; c.tex.generateMipmaps = false;
     c.dep = L.load(ly.depth, () => draw()); c.dep.minFilter = THREE.LinearFilter; c.dep.generateMipmaps = false;
     cache[i] = c; return c;
   };
   load(0);
 
+  addEventListener('tvslow', () => { sharp(); draw(); }); // a TV that turned out to be slow
   const resize = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); U.uRes.value.set(w, h); draw(); };
   addEventListener('resize', resize);
 

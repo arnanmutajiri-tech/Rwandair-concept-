@@ -13,7 +13,7 @@
   function tell(msg) { navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage(msg); }); }
   function keep() {
     if (saver) return;
-    tell({ pictures: true, small: small, big: roomy && __BIG__ });
+    tell({ pictures: true, small: window.tvRatio ? 'tv' : small, big: roomy && __BIG__ });
     // films the page already fetched before the offline copy was listening
     performance.getEntriesByType('resource').forEach(function (r) {
       if (r.initiatorType === 'fetch' && /\.(mp4|webm)$/.test(r.name) && r.name.indexOf(root) === 0) tell({ film: r.name });

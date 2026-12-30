@@ -20,9 +20,35 @@
 
   html.classList.add('tv');
   try { sessionStorage.setItem('fvHint', '1'); } catch (e) { /* no keyboard, so no 'Press F' note */ }
-  // Medium sharpness: a TV has a big picture and a small processor.
-  var ratio = window.devicePixelRatio || 1;
-  try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return Math.min(ratio, 0.8); } }); } catch (e) { /* keep it */ }
+  // Sharp, but within reason: 3D and drawings are made 'wide' pixels across, at most 1600. A TV that turns out to be too slow
+  // for that gets 1280, then 1024, remembers it for the next visit, and tells the page with a 'tvslow' event.
+  var ratio = window.devicePixelRatio || 1, wide = 1600;
+  try { wide = +localStorage.getItem('tvWide') || wide; } catch (e) { /* storage is off */ }
+  // how many real pixels the screen has for one page pixel, held to 'top' real pixels across the whole page
+  window.tvRatio = function (top) {
+    var w = window.innerWidth || 1280, real = Math.max(ratio, Math.min(2, screen.width * ratio / w));
+    return Math.min(real, (top || 1920) / w);
+  };
+  try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return window.tvRatio(wide); } }); } catch (e) { /* keep it */ }
+  (function () {
+    var last = 0, from = 0, slow = 0, all = 0;
+    function look(t) {
+      requestAnimationFrame(look);
+      var d = t - last; last = t;
+      if (document.hidden || d > 1000) { from = t; slow = all = 0; return; } // loading, or not looking
+      if (!from) from = t + 5000; // opening the page does not count
+      if (t < from) return;
+      all++; if (d > 55) slow++;
+      if (t - from < 4000) return;
+      if (all > 20 && slow > all * 0.6 && wide > 1024) {
+        wide = wide > 1280 ? 1280 : 1024;
+        try { localStorage.setItem('tvWide', wide); } catch (e) { /* storage is off */ }
+        window.dispatchEvent(new Event('tvslow')); from = t + 2000;
+      } else from = t;
+      slow = all = 0;
+    }
+    requestAnimationFrame(look);
+  })();
   // Sites that ask "is this a phone?" get a yes, so the TV gets the light films and the light 3D. Page layout is CSS and stays wide.
   var ask3 = window.matchMedia;
   if (ask3) window.matchMedia = function (q) {
@@ -232,6 +258,25 @@
     draw();
   }
 
+  // A menu bar that stays on screen covers part of the page, and the remote only reaches it at the very top. So it steps
+  // aside while you read further down, and comes back at the top, or as soon as a pointer moves.
+  var tops = null, mouse = false;
+  function aside() {
+    var y = window.pageYOffset, down = y > H() * 0.2 && !mouse;
+    if (!tops || !tops.length) {
+      if (!down) return;
+      tops = [].slice.call(document.querySelectorAll('header,nav,[role="banner"]')).filter(function (el) {
+        var r = el.getBoundingClientRect(), s = style(el);
+        return /fixed|sticky/.test(s.position) && r.top < 40 && r.height < H() * 0.25 && r.width > W() * 0.5;
+      });
+    }
+    tops.forEach(function (el) {
+      var busy = (cur && el.contains(cur) && here(cur)) || el.querySelector('[aria-expanded="true"]');
+      el.classList.toggle('tv-aside', down && !busy);
+    });
+  }
+  window.addEventListener('scroll', aside, { passive: true });
+
   // ---- the remote ----
   var DIR = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Left: 'left', Right: 'right', Up: 'up', Down: 'down', Enter: 'ok', Select: 'ok', OK: 'ok', Accept: 'ok',
     GoBack: 'back', BrowserBack: 'back', XF86Back: 'back', Back: 'back' };
@@ -290,6 +335,7 @@
     var type = t && (t.tagName === 'TEXTAREA' ? 'text' : t.tagName === 'INPUT' ? t.type || 'text' : '');
     if (!dir && e.key === 'Backspace' && !TEXT.test(type)) dir = 'back';
     if (!dir) return;
+    mouse = false;
     if (t && t !== cur && t !== document.body && t.matches && t.matches(CAN) && t.tagName !== 'IFRAME' && here(t)) { cur = t; }
     var say = window.tvKeys ? window.tvKeys(dir, here(cur) ? cur : null, e) : 0;
     if (dir === 'ok' || dir === 'back') settle();
@@ -328,6 +374,7 @@
   var px = -1, py = -1;
   document.addEventListener('mousemove', function (e) {
     if (px >= 0 && Math.abs(e.screenX - px) + Math.abs(e.screenY - py) > 6 && ring) { ring.classList.remove('on'); cur = null; }
+    if (px >= 0 && Math.abs(e.screenX - px) + Math.abs(e.screenY - py) > 6) { mouse = true; aside(); }
     px = e.screenX; py = e.screenY;
   }, true);
 })();

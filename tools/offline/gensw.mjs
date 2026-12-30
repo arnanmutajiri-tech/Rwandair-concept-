@@ -25,7 +25,7 @@ const group = p => /\.(mp4|webm|mov|mp3|wav|m4a|ogg)$/i.test(p) ? (read(p).lengt
   : p.startsWith('comics/') && !pages.includes(p) ? 'x'
   : /\.(webp|jpe?g|png|gif|avif)$/i.test(p) ? 'p' : /\.pdf$/i.test(p) ? 'd' : 'c';
 
-const big = walk(root).filter(p => !skip.test(p) && group(p) === 'x' && !/-m\.\w+$/.test(p)).reduce((n, p) => n + read(p).length, 0);
+const big = walk(root).filter(p => !skip.test(p) && group(p) === 'x' && !/-[mt]\.\w+$/.test(p)).reduce((n, p) => n + read(p).length, 0);
 const pwa = fs.readFileSync(path.join(here, 'pwa.js'), 'utf8').replace('__BIG__', String(big > 0 && big < LIMIT));
 fs.mkdirSync(path.join(root, 'js'), { recursive: true });
 fs.writeFileSync(path.join(root, 'js/pwa.js'), pwa);
