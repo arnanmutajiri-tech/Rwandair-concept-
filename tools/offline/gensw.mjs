@@ -29,11 +29,15 @@ const big = walk(root).filter(p => !skip.test(p) && group(p) === 'x' && !/-m\.\w
 const pwa = fs.readFileSync(path.join(here, 'pwa.js'), 'utf8').replace('__BIG__', String(big > 0 && big < LIMIT));
 fs.mkdirSync(path.join(root, 'js'), { recursive: true });
 fs.writeFileSync(path.join(root, 'js/pwa.js'), pwa);
+// the TV remote (see /mnt/project-files/tv/README.md): asleep everywhere except on a TV
+const tv = fs.existsSync(path.join(here, 'tv.js')) && ['tv.js', 'tv.css'].map(f => { const b = fs.readFileSync(path.join(here, f)); fs.writeFileSync(path.join(root, 'js', f), b); return b; });
 for (const p of walk(root).filter(p => p.endsWith('.html'))) {
   const up = '../'.repeat(p.split('/').length - 1);
   const old = read(p).toString();
-  const html = old.replace(/[ \t]*<script[^>]*js\/pwa\.js[^>]*><\/script>\n?/g, '')
+  let html = old.replace(/[ \t]*<script[^>]*js\/pwa\.js[^>]*><\/script>\n?/g, '')
     .replace(/<\/body>/i, `<script src="${up}js/pwa.js?v=${hash(pwa)}" defer></script>\n</body>`);
+  html = html.replace(/[ \t]*<script[^>]*js\/tv\.js[^>]*><\/script>\n?/g, '');
+  if (tv) html = html.replace(/<\/head>/i, `<script src="${up}js/tv.js?v=${hash(tv.join())}"></script>\n</head>`);
   if (html !== old) fs.writeFileSync(path.join(root, p), html);
 }
 

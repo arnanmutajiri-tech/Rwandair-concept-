@@ -235,6 +235,6 @@ export function initFullView() {
       e.preventDefault(); toggle();
     }, true);
     document.addEventListener('fullscreenchange', () => say(isFull() ? 'Full view on. Press Esc to leave.' : 'Full view off. Press F to go back in.'));
-    if (can && matchMedia('(hover: hover) and (pointer: fine)').matches) document.addEventListener('kit:revealed', () => setTimeout(() => say('Press F for full view'), 1800), { once: true });
+    if (can && !html.classList.contains('tv') && matchMedia('(hover: hover) and (pointer: fine)').matches) document.addEventListener('kit:revealed', () => setTimeout(() => say('Press F for full view'), 1800), { once: true });
   }
 }

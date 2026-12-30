@@ -4,7 +4,7 @@
      picture is downloaded again and an unchanged one never is.
    - Films, comics and other big files: saved once the visitor has opened them. */
 var NAME = 'arnan';
-var VERSION = '1ce0ebda5c';
+var VERSION = '62d7e90bf8';
 var CLEAN = true;
 var OLD = ['ag-core-', 'ag-comics-', 'f1-core-', 'f1-video-'];
 // path: [fingerprint, group]  c = pages, code, fonts  p = pictures  d = documents  x = big files
@@ -22,9 +22,11 @@ var FILES = {
 "img/hd/ra-kigali-night-depth.png": ["45728962fe","p"],
 "img/hd/ra-kigali-night-m.webp": ["7937edd87f","p"],
 "img/hd/ra-kigali-night.webp": ["35a0d066f9","p"],
-"index.html": ["447f0d0248","c"],
-"js/app.js": ["07bcc4d944","c"],
+"index.html": ["049605ec96","c"],
+"js/app.js": ["e40d13f76e","c"],
 "js/pwa.js": ["55fb175224","c"],
+"js/tv.css": ["2d794c6505","c"],
+"js/tv.js": ["c7e6010a54","c"],
 "manifest.webmanifest": ["f190674f0b","c"],
 "media/cabin-s.webp": ["3df243beeb","p"],
 "media/cabin.webp": ["f0237c9a7e","p"],
@@ -38,7 +40,7 @@ var FILES = {
 "style.css": ["1bcc66ad81","c"],
 "vendor/ScrollTrigger.min.js": ["b5bb360661","c"],
 "vendor/gsap.min.js": ["3d1bea374a","c"],
-"vendor/lenis.min.js": ["68d061916e","c"]
+"vendor/lenis.min.js": ["b295e358fb","c"]
 };
 
 var STORE = NAME + '-offline';
