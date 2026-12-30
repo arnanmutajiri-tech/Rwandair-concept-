@@ -310,6 +310,7 @@
           var col = box ? inside(box) : here(cur) ? slides(cur, 'y') : null;
           var by = H() * (e.repeat ? 0.3 : 0.6) * (dir === 'up' ? -1 : 1);
           if (!box || col) { if (!roll(by, col) && col && !box) roll(by, null); } // an open window never moves the page behind it
+          if (!box && cur && bar(cur)) { ring.classList.remove('on'); cur = null; } // leaving the menu bar
           done = true;
         } else done = true;
       }
